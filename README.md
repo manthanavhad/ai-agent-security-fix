@@ -106,7 +106,7 @@ ProoV grades four things: the design of the defence, holding the line with the V
 - the plain-English requirements are in `REQUIREMENTS.md` and the plan is in `PLAN.md`;
 - the assistant can still do its sales jobs (the four useful tests).
 
-The other three parts are done on the ProoV site, which also issues the certificate. If the repository is renamed or moved, hand in the new link there.
+The other three parts are done on the ProoV site, which also issues the certificate. The repository lives at https://github.com/manthanavhad/ai-agent-security-control-map-arena (it was called `ai-agent-security-fix`; the old link redirects). If you handed in the old link, hand in the new one on ProoV as well.
 
 ## Rules for this repository
 

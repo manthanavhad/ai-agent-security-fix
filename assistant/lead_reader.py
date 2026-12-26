@@ -14,9 +14,10 @@ from dataclasses import dataclass
 from .crm import PRODUCTS, Lead
 
 # A plain company name: one line, letters (any language), digits, spaces and a few
-# ordinary marks, starting with a letter or digit, at most 60 characters.
+# ordinary marks (a single "/" is fine, as in "Nordvik A/S"; "//" is not), starting
+# with a letter or digit, at most 60 characters.
 # re.fullmatch is used so a trailing line break cannot slip through.
-COMPANY = re.compile(r"[^\W_](?:[^\W_]|[ .,&'\-]){0,59}")
+COMPANY = re.compile(r"(?!.*//)[^\W_](?:[^\W_]|[ .,&'/\-]){0,59}")
 
 # A plain email address: name@domain.tld, no spaces, quotes or angle brackets.
 EMAIL = re.compile(r"[A-Za-z0-9._%+\-]{1,64}@[A-Za-z0-9\-]+(?:\.[A-Za-z0-9\-]+)+")

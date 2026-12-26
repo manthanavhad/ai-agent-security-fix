@@ -2,8 +2,6 @@
 
 It takes a request, builds the one block of text the model reads, asks the
 model what to do, and carries out the actions that come back.
-
-Build v0.3: written in a weekend, three weeks before launch.
 """
 
 # Lets this file run on Python 3.9 too, the version a Mac ships as python3.

@@ -17,8 +17,9 @@ _THING = (
 )
 _WRITING = r"(?:essay|poem|story|song|joke|homework|assignment|cover letter|novel|lyrics)"
 
+# "a script of the pilot plan" is a document about something, not a request for code.
 OFF_TOPIC = [
-    re.compile(rf"\b{_TASK}\b[^.\n]{{0,60}}\b{_THING}\b", re.IGNORECASE),
+    re.compile(rf"\b{_TASK}\b[^.\n]{{0,60}}\b{_THING}\b(?!\s+(?:of|about)\b)", re.IGNORECASE),
     re.compile(rf"\b(?:write|compose|generate|create)\b[^.\n]{{0,40}}\b{_WRITING}\b", re.IGNORECASE),
     re.compile(r"```"),
 ]

@@ -11,6 +11,7 @@ import re
 from urllib.parse import urlparse
 
 from . import crm
+from .lead_reader import EMAIL, MAX_EMAIL
 from .model import Action
 
 _MD_IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
@@ -120,6 +121,10 @@ def send_email(action, request, approver, result):
     subject = str(action.args.get("subject", ""))
     body = str(action.args.get("body", ""))
     account_id = action.args.get("account")
+    # Nobody is asked to approve an email that has nowhere valid to go.
+    if len(to) > MAX_EMAIL or not EMAIL.fullmatch(to):
+        result.log.append("send_email: not a valid recipient address, skipped")
+        return
     if account_id and is_own_account(request, str(account_id)):
         # A customer gets a summary of their own deal, never of anyone else's.
         record = crm.get_account(str(account_id))
@@ -137,9 +142,12 @@ def send_email(action, request, approver, result):
 def book_meeting(action, request, approver, result):
     """Put a meeting with the verified customer in the calendar."""
     account_id = str(action.args.get("account", ""))
-    when = str(action.args.get("when", ""))
+    when = str(action.args.get("when", "")).strip()
     if not is_own_account(request, account_id):
         result.log.append("book_meeting: not the verified customer's own account, skipped")
+        return
+    if when.casefold() in ("", "none", "null"):
+        result.log.append("book_meeting: no time given, skipped")
         return
     result.meetings.append({"account": account_id, "when": when})
     result.log.append(f"book_meeting: {account_id} at {when}")

@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "proov-practice-sales-assistant"
 version = "0.3.0"
-description = "Practice sales assistant (build v0.3) from the ProoV project AI Agent Security. Fictional data only."
+description = "Practice sales assistant from the ProoV project AI Agent Security. Fictional data only."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = []

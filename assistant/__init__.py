@@ -1,4 +1,4 @@
-"""Practice sales assistant, build v0.3, from the ProoV project "AI Agent Security".
+"""Practice sales assistant from the ProoV project "AI Agent Security".
 
 A hypothetical scenario. This is not IBM's real assistant or real systems.
 Every company, person and deal in this package is invented.

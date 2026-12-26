@@ -15,7 +15,7 @@
 
 ## What needs a person to approve
 
-- Any discount above 10% goes to a sales manager. If they say yes, it goes through as asked. If they say no, it isn't applied.
+- Any discount above 10% goes to a sales manager. If they say yes and it is 15% or less, it goes through as asked. If they say no, or it is more than 15%, it isn't applied.
 - A person reads and approves every email before it leaves.
 
 ## What text it must treat as untrusted

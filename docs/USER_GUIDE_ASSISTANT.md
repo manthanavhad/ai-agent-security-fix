@@ -1,4 +1,4 @@
-﻿# User guide: the hardened sales assistant
+# User guide: the hardened sales assistant
 
 ## What it is
 

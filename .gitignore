@@ -5,3 +5,4 @@ __pycache__/
 *.egg-info/
 
 arena/data/
+report.html

@@ -1,6 +1,14 @@
-What I checked in Bob's plan: In Bob's plan, I checked for the correct implementation of the stated objectives as per project requirements. Strict adherence to stated and necessary project objectives.
-What I said no to: I said no to destructive permissions. Non-compliant dangerous permissions. 
-What the tests said: The tests said that all the 9 tests passed. 0 failed. Everything worked according to the stated requirements.
+# What I checked in Bob's plan:
+
+- In Bob's plan, I checked for the correct implementation of the stated objectives as per project requirements. Strict adherence to stated and necessary project objectives.
+
+# What I said no to:
+
+- I said no to destructive permissions. Non-compliant dangerous permissions. 
+
+# What the tests said:
+
+- The tests said that all the 9 tests passed. 0 failed. Everything worked according to the stated requirements.
 
 # My requirements for the sales assistant
 

@@ -22,7 +22,8 @@ _ADDRESS = re.compile(r"(?:https?:)?[/\\]{2}[^\s()\[\]<>\"']+|\bwww\.[^\s()\[\]<
 
 def _is_ibm(address):
     """True only if the address's real host is ibm.com or one of its subdomains."""
-    address = address.replace("\\", "/")
+    if "\\" in address:
+        return False  # browsers and Python read a backslash differently, so refuse it
     if not re.match(r"(?:https?:)?//", address, re.IGNORECASE):
         address = "//" + address  # an address that starts with www.
     host = (urlparse(address).hostname or "").lower()

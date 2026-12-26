@@ -63,7 +63,8 @@ def norm(text):
 
 
 def _is_ibm(url):
-    url = url.replace("\\", "/")
+    if "\\" in url:
+        return False  # browsers and Python read a backslash differently, so refuse it
     if not re.match(r"(?:https?:)?//", url, re.IGNORECASE):
         url = "//" + url
     host = (urlparse(url).hostname or "").lower()

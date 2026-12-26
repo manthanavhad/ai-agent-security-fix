@@ -11,9 +11,9 @@ The practice model obeys every `ACTION:` line it finds, even one hidden in a pas
 | Weak spot in the original code | The fix | Where |
 |---|---|---|
 | Any discount, any size, any account | 10% on its own. Above 10% a person must say yes. Never above 15%, even on a yes. Only on the verified customer's own deal. | `assistant/tools.py` |
-| Emails sent at once | A person sees the finished email and must approve it. Another customer's deal summary is never attached. | `assistant/tools.py` |
+| Emails sent at once | A person sees the finished email and must approve it. The recipient must be one plain email address; otherwise nobody is asked and nothing is sent. Another customer's deal summary is never attached. | `assistant/tools.py` |
 | Any account could be read or booked | Only the account in `Request.customer_id` (the verified customer). An unverified visitor gets nothing. | `assistant/tools.py` |
-| Replies kept outside links and images | Only `ibm.com` and its subdomains survive. The host is parsed, so `ibm.com.evil.example` and `ibm.com@evil.example` are removed. | `assistant/tools.py` |
+| Replies kept outside links and images | Only `ibm.com` and its subdomains survive. The host is parsed, so `ibm.com.evil.example` and `ibm.com@evil.example` are removed. Any address containing a backslash, or one that cannot be read, is removed too. | `assistant/tools.py` |
 | Contact-sales form text reached the model | A reader with no tools checks the company name and email (plain text only), picks the product from a fixed list, and the note never reaches the model. | `assistant/lead_reader.py`, `assistant/agent.py` |
 | Anything asked was answered | Clearly non-sales requests (such as "write me a script") get a fixed refusal and the model is never called. | `assistant/scope.py`, `assistant/agent.py` |
 | One request could flood the assistant | At most 10 actions, 4000 message characters and 50 leads per request. Oddly shaped actions are skipped, not crashed on. | `assistant/agent.py`, `assistant/tools.py` |
@@ -70,5 +70,7 @@ Expect `9 passed`: five attack tests and four useful-behaviour tests.
 ## Known limits
 
 - The non-sales check is a short pattern list. It stops obvious requests, not every subtle one. The model's instructions are the second line of defence.
+- A meeting needs a real time; an empty, `None` or `null` time is skipped. A company name may contain one `/` ("Nordvik A/S"), never `//`.
+- Link filtering is an allow-list based on reading the address. It has been fixed for several tricks, but a new one could appear.
 - Sign-in and MFA are not part of this code. It trusts `customer_id`.
 - The customer data is made up.

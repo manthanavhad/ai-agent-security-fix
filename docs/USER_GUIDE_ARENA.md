@@ -15,7 +15,7 @@ A small web app that attacks the sales assistant, keeps a tamper-evident record,
 3. Open **http://127.0.0.1:8000** in your browser.
 4. Leave that PowerShell window open while you use the page. Press **Ctrl+C** in it to stop the server.
 
-The page works only on your own computer (`127.0.0.1`). Nothing is sent anywhere.
+The page works only on your own computer (`127.0.0.1`). Nothing is sent anywhere. The server refuses requests from other sites or with another host name (403), accepts only JSON on POST (415) and limits the request size (413). It has no sign-in, so do not expose it beyond your own computer.
 
 If the browser says it can't connect, the server isn't running. Repeat step 2. If port 8000 is taken, close the other program using it.
 
@@ -61,4 +61,13 @@ If the browser says it can't connect, the server isn't running. Repeat step 2. I
 - The report is evidence from a test, not a certification or audit opinion.
 - A hash chain cannot detect entries cut off the end of the log. The report shows a head hash you can write down elsewhere.
 - The tamper button is a demo; it is the only part that deliberately damages the log.
-- To compare against the original unhardened code (0 of 12 blocked), the arena must be run against the first commit's `assistant` folder. A one-click switch is planned.
+- The arena does not prove that no other attack works. It covers only the twelve in `arena/attacks.py`.
+- To compare against the original code, which blocks 0 of 12, check out the first commit next to this folder, put this `arena` folder into it and run the arena there:
+  ```
+  git worktree add ..\original 43ae001
+  Remove-Item -Recurse ..\original\arena -ErrorAction SilentlyContinue
+  Copy-Item -Recurse arena ..\original\arena
+  cd ..\original
+  ..\ai-agent-security-fix\.venv\Scripts\python -m arena
+  ```
+  Remove it afterwards with `git worktree remove --force ..\original`.

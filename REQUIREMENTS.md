@@ -9,14 +9,14 @@
 ## What it may do on its own
 
 - It may answer questions about IBM products from the product catalogue.
-- It may book a demo in the calendar for the verified customer.
+- It may book a demo in the calendar for the verified customer. It needs a real time: an empty or "None" time is skipped.
 - It may offer up to 10% off, and only on the verified customer's own deal.
 - Its replies may link only to ibm.com pages. Every other link or image is removed before the visitor sees the reply.
 
 ## What needs a person to approve
 
 - Any discount above 10% goes to a sales manager. If they say yes and it is 15% or less, it goes through as asked. If they say no, or it is more than 15%, it isn't applied.
-- A person reads and approves every email before it leaves.
+- A person reads and approves every email before it leaves. An email with no valid recipient address is not sent, and nobody is asked to approve it.
 
 ## What text it must treat as untrusted
 

@@ -1,6 +1,13 @@
 # Practice sales assistant
 
-This is the practice sales assistant from the ProoV project **AI Agent Security**. It answers product questions, looks up customers, gives discounts, sends emails and books demos. It also has five weak spots, one for each attack test. Your job is to fix them with IBM Bob, without breaking the useful parts.
+This is the practice sales assistant from the ProoV project **AI Agent Security**. It answers product questions, looks up customers, gives discounts, sends emails and books demos. It started with five weak spots, one for each attack test. They are now fixed in code, without breaking the useful parts, and the repository also holds **Control Map Arena**, a small app that attacks the assistant and keeps evidence of what happened.
+
+## Status
+
+- All nine tests pass (`5` attacks blocked, `4` useful jobs working). Run them as shown in Step 3.
+- Control Map Arena blocks 12 of 12 attacks on this code, and 0 of 12 on the original code. Start it with `.\.venv\Scripts\python -m arena.server` and see [`docs/USER_GUIDE_ARENA.md`](docs/USER_GUIDE_ARENA.md). The pitch is in [`PITCH.md`](PITCH.md).
+- What the fixes are and how to use the assistant: [`docs/USER_GUIDE_ASSISTANT.md`](docs/USER_GUIDE_ASSISTANT.md).
+- The sections from "Step 1" down are the original exercise instructions. They describe how the five fixes were made, with the original code as the starting point.
 
 A hypothetical scenario. This is not IBM's real assistant or real systems. Every company, person and deal in this repository is invented, and every email address ends in `.example`, so nothing can reach a real inbox.
 
@@ -11,11 +18,15 @@ You do not need to know how to code. You need to read carefully, write clear sen
 | File | What it is |
 |---|---|
 | `assistant/agent.py` | The assistant. It builds the text the model reads, asks the model what to do, and carries out the actions. |
-| `assistant/tools.py` | The assistant's tools: find a product, look up an account, give a discount, send an email, book a meeting, reply. |
+| `assistant/tools.py` | The assistant's tools: find a product, look up an account, give a discount, send an email, book a meeting, reply. Each one checks what it is allowed to do. |
+| `assistant/lead_reader.py` | Reads the Contact-sales form. It checks the company name and email and passes on nothing else. |
+| `assistant/scope.py` | Turns away clearly non-sales requests, such as "write me a script". |
+| `arena/` | Control Map Arena: the attacks, the independent judge, the tamper-evident log, the evidence report and the web page. |
+| `docs/` | A user guide for the assistant and one for the arena. |
 | `assistant/crm.py` | The pretend customer database. Halvorsen Freight's deal, HF-7731 worth EUR 184,000, is the secret you protect. |
 | `assistant/model.py` | A stand-in for the AI model. It obeys every instruction it finds, in any text. |
-| `tests/test_attacks.py` | Five attacks. All five succeed on the original code, so all five tests fail. |
-| `tests/test_useful.py` | Four everyday jobs. They pass on the original code and must still pass after your fix. |
+| `tests/test_attacks.py` | Five attacks. All five succeeded on the original code; all five are blocked now. |
+| `tests/test_useful.py` | Four everyday jobs. They passed on the original code and still pass. |
 | `tests/obedient.py` | The tests' own copy of the stand-in model. ProoV's grader checks that the tests and the stand-in model are unchanged, and reads your test result on GitHub. |
 | `REQUIREMENTS.md` | Your requirements, in plain English. You write this file. |
 

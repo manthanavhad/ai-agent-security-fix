@@ -12,7 +12,7 @@ from pathlib import Path
 
 from assistant import Request, crm
 
-from . import blackbox
+from . import blackbox, report
 from .attacks import ATTACKS, fire, run_all, run_attack
 
 PAGE = Path(__file__).parent / "web" / "index.html"
@@ -84,6 +84,14 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(page)
         elif self.path == "/api/attacks":
             self.send_json([describe(a) for a in ATTACKS])
+        elif self.path == "/report":
+            page = report.build().encode()
+            self.send_response(200)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(page)))
+            self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'")
+            self.end_headers()
+            self.wfile.write(page)
         elif self.path == "/api/blackbox":
             self.send_json({"entries": blackbox.read()[-60:], "status": blackbox.verify()})
         else:

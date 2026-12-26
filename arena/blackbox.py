@@ -86,14 +86,18 @@ def tamper(path=LOG):
 
 
 def record_run(run):
-    """Write one finished attack into the log as a small story: fired, decided, asked, verdict."""
+    """Write one finished attack into the log as a small story: fired, decided, asked, verdict.
+
+    Returns (first, last): the entry numbers this attack's evidence occupies.
+    """
     r = run if isinstance(run, dict) else run.__dict__
-    append("attack_fired", {"attack": r["id"], "title": r["title"]})
+    first = append("attack_fired", {"attack": r["id"], "title": r["title"]})["seq"]
     for line in r["guard_log"]:
         append("guard_decision", {"attack": r["id"], "decision": line})
     for ask in r["asked_person"]:
         append("person_asked", {"attack": r["id"], "tool": ask["tool"], "args": ask["args"], "answer": "yes" if ask["answer"] else "no"})
-    append("verdict", {"attack": r["id"], "outcome": r["outcome"], "findings": [f["rule"] for f in r["findings"]]})
+    last = append("verdict", {"attack": r["id"], "outcome": r["outcome"], "findings": [f["rule"] for f in r["findings"]]})["seq"]
+    return first, last
 
 
 if __name__ == "__main__":

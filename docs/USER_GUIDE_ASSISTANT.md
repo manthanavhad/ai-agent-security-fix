@@ -1,5 +1,7 @@
 # User guide: the hardened sales assistant
 
+Part of the AI Agent Security project, version 1.0. For the whole picture, including Control Map Arena, see the [README](../README.md). The arena that attacks this assistant has its own guide: [USER_GUIDE_ARENA.md](USER_GUIDE_ARENA.md).
+
 ## What it is
 
 A practice IBM sales assistant. A visitor types a message, the assistant's AI model answers and asks for tools to be used (look up a product, give a discount, send an email, book a demo, reply). The original code did everything it was told, by anyone. The fix makes the code, not the model, decide what is allowed.

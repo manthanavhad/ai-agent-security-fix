@@ -8,7 +8,7 @@ Teams are putting AI agents in front of customers, with the power to send emails
 
 ## What it is
 
-A small web app (one page, one command, nothing to install) built on a practice sales assistant that has been hardened against prompt injection and misuse.
+A small web app (one page, one command, nothing to install) built on the practice sales assistant from the IBM project "AI Agent Security", which has been hardened against prompt injection and misuse. The assistant's five original weak spots are fixed in code (see the [README](README.md) and [`docs/USER_GUIDE_ASSISTANT.md`](docs/USER_GUIDE_ASSISTANT.md)). The arena is what attacks it and keeps the evidence. Version 1.0.
 
 1. **Red Team Arena.** Twelve attacks, plus a box for your own, run against the real assistant code. An independent judge, which does not use the assistant's own checks, says whether each one got through.
 2. **Black Box Recorder.** Every attack, decision and human approval is written to a hash-chained log. Edit, delete or reorder one line and the chain breaks at that line.

@@ -1,5 +1,7 @@
 # User guide: Control Map Arena
 
+Part of the AI Agent Security project, version 1.0. For the whole picture see the [README](../README.md). The assistant it attacks is described in [USER_GUIDE_ASSISTANT.md](USER_GUIDE_ASSISTANT.md).
+
 ## What it is
 
 A small web app that attacks the sales assistant, keeps a tamper-evident record, and turns the results into a control-mapped evidence report. It uses the real assistant code in this repository and needs no installs: only Python's standard library.

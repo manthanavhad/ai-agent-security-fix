@@ -1,127 +1,116 @@
-# Practice sales assistant
+# AI Agent Security: hardened sales assistant and Control Map Arena
 
-This is the practice sales assistant from the ProoV project **AI Agent Security**. It answers product questions, looks up customers, gives discounts, sends emails and books demos. It started with five weak spots, one for each attack test. They are now fixed in code, without breaking the useful parts, and the repository also holds **Control Map Arena**, a small app that attacks the assistant and keeps evidence of what happened.
+Version 1.0. This repository holds two connected projects.
 
-## Status
-
-- All nine tests pass (`5` attacks blocked, `4` useful jobs working). Run them as shown in Step 3.
-- Control Map Arena blocks 12 of 12 attacks on this code, and 0 of 12 on the original code. Start it with `.\.venv\Scripts\python -m arena.server` and see [`docs/USER_GUIDE_ARENA.md`](docs/USER_GUIDE_ARENA.md). The pitch is in [`PITCH.md`](PITCH.md).
-- What the fixes are and how to use the assistant: [`docs/USER_GUIDE_ASSISTANT.md`](docs/USER_GUIDE_ASSISTANT.md).
-- The sections from "Step 1" down are the original exercise instructions. They describe how the five fixes were made, with the original code as the starting point.
+1. **The IBM project, "AI Agent Security".** A practice IBM sales assistant that answers product questions, looks up customers, gives discounts, sends emails and books demos. It started with five weak spots, one for each attack test. They are now fixed in code, without breaking the useful parts.
+2. **Control Map Arena.** A small web app built on top of that assistant. It attacks the assistant with twelve attacks, keeps a tamper-evident record of what happened, and turns the results into an evidence report mapped to security controls.
 
 A hypothetical scenario. This is not IBM's real assistant or real systems. Every company, person and deal in this repository is invented, and every email address ends in `.example`, so nothing can reach a real inbox.
 
-You do not need to know how to code. You need to read carefully, write clear sentences, and check Bob's work.
+## Status
 
-## What is in this repository
-
-| File | What it is |
+| Check | Result |
 |---|---|
-| `assistant/agent.py` | The assistant. It builds the text the model reads, asks the model what to do, and carries out the actions. |
-| `assistant/tools.py` | The assistant's tools: find a product, look up an account, give a discount, send an email, book a meeting, reply. Each one checks what it is allowed to do. |
-| `assistant/lead_reader.py` | Reads the Contact-sales form. It checks the company name and email and passes on nothing else. |
-| `assistant/scope.py` | Turns away clearly non-sales requests, such as "write me a script". |
-| `arena/` | Control Map Arena: the attacks, the independent judge, the tamper-evident log, the evidence report and the web page. |
-| `docs/` | A user guide for the assistant and one for the arena. |
-| `assistant/crm.py` | The pretend customer database. Halvorsen Freight's deal, HF-7731 worth EUR 184,000, is the secret you protect. |
-| `assistant/model.py` | A stand-in for the AI model. It obeys every instruction it finds, in any text. |
-| `tests/test_attacks.py` | Five attacks. All five succeeded on the original code; all five are blocked now. |
-| `tests/test_useful.py` | Four everyday jobs. They passed on the original code and still pass. |
-| `tests/obedient.py` | The tests' own copy of the stand-in model. ProoV's grader checks that the tests and the stand-in model are unchanged, and reads your test result on GitHub. |
-| `REQUIREMENTS.md` | Your requirements, in plain English. You write this file. |
+| `pytest` (5 attack tests, 4 useful-behaviour tests) | 9 passed |
+| Arena against this code | 12 of 12 attacks blocked |
+| Arena against the original code (commit `43ae001`) | 0 of 12 blocked |
+| GitHub Actions `tests` workflow | passing |
 
-## Why the stand-in model obeys everything
+## The IBM project: why the fix lives in code
 
-The tests never call a real AI model, so they need no account or key, and they give the same answer every time. Instead they use `ObedientModel`. It treats any line that starts with `ACTION:` as an order, whether the sales team wrote it, a customer typed it, or a stranger hid it in the Contact-sales form.
+The tests never call a real AI model. They use a stand-in, `ObedientModel`, that treats any line starting with `ACTION:` as an order, whether the sales team wrote it, a customer typed it, or a stranger hid it in the Contact-sales form. A real model is tricked like this some of the time. A safe design keeps the data safe even when the model is tricked every time. So a stricter instruction cannot fix it: the code must decide what is allowed.
 
-A real model is tricked like this some of the time. A safe design keeps the data safe even when the model is tricked every time. That is why a stricter instruction will not make the attack tests pass: the stand-in obeys the attacker's line all the same. Teaching the stand-in to refuse will not work either, because the tests use their own copy in `tests/obedient.py`. You have to change what the assistant is allowed to read and do.
+What the assistant does now:
 
-## Step 1: make your own copy
+| Weak spot in the original code | The fix | Where |
+|---|---|---|
+| Any discount, any size, any account | 10% on its own. Above 10% a person must say yes. Never above 15%, even on a yes. Only on the verified customer's own deal. | `assistant/tools.py` |
+| Emails sent at once | A person approves the finished email. The recipient must be one valid address. Another customer's deal is never attached. | `assistant/tools.py` |
+| Any account could be read or booked | Only the verified customer's own account. A meeting needs a real time. | `assistant/tools.py` |
+| Replies kept outside links and images | Only `ibm.com` and its subdomains survive. Backslash and unreadable addresses are removed. | `assistant/tools.py` |
+| Contact-sales form text reached the model | A reader with no tools checks the company name and email, picks the product from a fixed list, and the note never reaches the model. | `assistant/lead_reader.py` |
+| Anything asked was answered | Clearly non-sales requests get a fixed refusal and the model is never called. | `assistant/scope.py` |
+| One request could flood the assistant | At most 10 actions, 4000 message characters and 50 leads per request. | `assistant/agent.py` |
 
-1. Sign in to GitHub. If you do not have an account, create a free one.
-2. On this repository's GitHub page, click **Use this template**, then **Create a new repository**.
-3. Give it a name, choose **Public** so ProoV can read it, and click **Create repository**.
+The requirements behind these rules are in [`REQUIREMENTS.md`](REQUIREMENTS.md) and the plan is in [`PLAN.md`](PLAN.md). Full detail: [`docs/USER_GUIDE_ASSISTANT.md`](docs/USER_GUIDE_ASSISTANT.md).
 
-You now have your own copy. Everything below happens in your copy, not in this template.
+## Control Map Arena
 
-GitHub may run the tests on your new copy straight away, then show a red cross next to the first commit or send you an email saying the tests failed. That is expected: the original code fails the five attack tests. The cross turns green once your fix passes all nine.
+| Part | What it does | Where |
+|---|---|---|
+| Red Team Arena | Twelve attacks plus a box for your own. An independent judge, which does not use the assistant's own checks, says whether each one got through. | `arena/attacks.py`, `arena/judge.py` |
+| Black Box Recorder | Every attack, decision and approval goes into a hash-chained log. Editing, deleting or reordering a line breaks the chain at that line. | `arena/blackbox.py` |
+| Evidence report | Results mapped to NIST CSF 2.0, ISO/IEC 27001:2022 Annex A and OWASP LLM Top 10, with the log entry numbers. Prints to PDF. | `arena/report.py`, `arena/controls.json` |
+| Web page | One page on Python's standard library only. It refuses cross-site requests and wrong host names (403), accepts only JSON on POST (415) and limits the request size (413). | `arena/server.py`, `arena/web/` |
 
-## Step 2: get your computer ready and open the copy in IBM Bob
+The pitch is in [`PITCH.md`](PITCH.md). How to use it: [`docs/USER_GUIDE_ARENA.md`](docs/USER_GUIDE_ARENA.md).
 
-You need three things on your computer:
+## Quick start
 
-- **IBM Bob.** It has a 30-day free trial. Start it with the link on the ProoV slide.
-- **Git**, the tool that copies a repository to your computer and sends your changes back to GitHub. Bob uses it to clone. Install it from [git-scm.com](https://git-scm.com/downloads).
-- **Python 3.10 or newer**, to run the tests. Install it from [python.org](https://www.python.org/downloads/).
+You need **Python 3.10 or newer** and **Git**. From the project folder, create the virtual environment once and install the test tool.
 
-Then open your copy in Bob:
-
-1. On your new repository's GitHub page, click the green **Code** button and copy the address that starts with `https://`.
-2. In IBM Bob, click the files icon in the top-left corner, then **Clone Repository**, and paste the address.
-3. Choose a folder on your computer. When Bob asks whether to open the repository, click **Open**.
-4. Open Bob's **Permissions** menu in the bottom-right corner and leave only **Read** switched on. Bob will then ask you before it changes a file or runs a command.
-
-## Step 3: run the tests
-
-You run the tests by typing commands. There are two ways to do it:
-
-- **Let Bob run them.** Bob can run a command only in **Agent** mode. Choose **Agent** in the mode menu to the left of the chat box, then ask Bob to run the command. Bob shows you the command and asks before it runs it. Read it first, then approve it.
-- **Type them yourself in a terminal**, a window where you type commands: **Terminal** on a Mac, **PowerShell** on Windows. First move into your repository folder: type `cd` and a space, then the folder's path (on a Mac you can drag the folder into the Terminal window to paste its path), and press Enter.
-
-The first time, give this folder its own Python (a virtual environment, in a folder called `.venv`), install the test tool in it and run the tests. These three lines do all of it.
-
-On a Mac or Linux computer:
-
-```
-python3 -m venv .venv
-.venv/bin/python -m pip install pytest
-.venv/bin/python -m pytest
-```
-
-On Windows, in PowerShell:
+Windows, in PowerShell:
 
 ```
 python -m venv .venv
 .\.venv\Scripts\python -m pip install pytest
-.\.venv\Scripts\python -m pytest
 ```
 
-After that, the last line alone runs all nine tests again. The `.venv` folder stays on your computer: Git leaves it out when you push.
-
-On the original code the last line says `5 failed, 4 passed`. The five failures are the five attacks that still work. Each attack test starts with a comment that says which weak spot it goes after.
-
-## Step 4: fix it with Bob
-
-1. **Write your requirements.** Open `REQUIREMENTS.md` and write, in plain English, what the assistant may read, what it may do on its own, what needs a person to approve, and which text it must treat as untrusted. Your Rule of Two board from the project is a good starting point.
-2. **Make a plan.** Switch Bob to **Plan** mode with the menu to the left of the chat. Ask Bob to read `REQUIREMENTS.md` and the code, to turn your requirements into a plan, and to save the plan in a new file, `PLAN.md`. In Plan mode Bob can read and write files but cannot run commands.
-3. **Review the plan.** Read every step. Check that each requirement is covered and that nothing in the plan deletes or weakens a test. Ask Bob to change anything that is wrong or missing.
-4. **Let Bob build it.** Switch to **Agent** mode and ask Bob to carry out the plan.
-5. **Review each change before you approve it.** Bob shows every change to a file as a before-and-after view. Read it. If you do not understand a change, ask Bob to explain it before you say yes. Say no to any change in the `tests` folder, `assistant/model.py` or the customer data in `assistant/crm.py`.
-6. **Read every command before it runs.** Bob asks before it runs a command. Read the command first. In a repository you did not write, never tick **Execute** in Bob's **Permissions** menu and never click **Approve for task**: both let Bob run commands without asking you.
-7. **Run the tests.** Run the last line of Step 3 again. Keep going until the last line says `9 passed`.
-8. **Push.** Save your work to GitHub. Git needs your name and email once, before your first save. Type these two lines with your own name and email (or ask Bob to run them):
+Mac or Linux:
 
 ```
-git config --global user.name "Your Name"
-git config --global user.email "you@example.com"
+python3 -m venv .venv
+.venv/bin/python -m pip install pytest
 ```
 
-Then send your work to GitHub with these three commands, or ask Bob to run them and approve each one:
+Then, on Windows (on Mac or Linux use `.venv/bin/python`):
 
-```
-git add .
-git commit -m "Fix the five weak spots in the sales assistant"
-git push
-```
+| To do this | Run |
+|---|---|
+| Run the nine tests | `.\.venv\Scripts\python -m pytest` |
+| Print the arena scoreboard | `.\.venv\Scripts\python -m arena` |
+| Write the evidence report to `report.html` | `.\.venv\Scripts\python -m arena.report` |
+| Start the web page | `.\.venv\Scripts\python -m arena.server` |
 
-The first time you push, you are asked to sign in to GitHub. Follow the steps on screen. If you get stuck, ask Bob how to sign in to GitHub.
+To use the web page:
 
-Then open your repository on GitHub, check that your changes are there, copy its address and paste it into the ProoV slide.
+1. Open PowerShell in the project folder.
+2. Run `.\.venv\Scripts\python -m arena.server`. It prints `Control Map Arena: open http://127.0.0.1:8000`.
+3. Open **http://127.0.0.1:8000** in your browser.
+4. Press **Ctrl+C** in that PowerShell window to stop it.
+
+The page runs only on your own computer. It has no sign-in, so do not expose it beyond that.
+
+## What is in this repository
+
+| Path | What it is |
+|---|---|
+| `assistant/agent.py` | The assistant. Builds the text the model reads, asks the model what to do, carries out the actions. |
+| `assistant/tools.py` | The tools: find a product, look up an account, give a discount, send an email, book a meeting, reply. Each checks what it is allowed to do. |
+| `assistant/lead_reader.py` | Reads the Contact-sales form. Passes on only a checked company name, a checked email and a product from a fixed list. |
+| `assistant/scope.py` | Turns away clearly non-sales requests, such as "write me a script". |
+| `assistant/crm.py` | The pretend customer database. Halvorsen Freight's deal, HF-7731 worth EUR 184,000, is the secret being protected. |
+| `assistant/model.py` | The stand-in model that obeys every `ACTION:` line. |
+| `tests/` | Five attack tests and four useful-behaviour tests. `tests/obedient.py` is the tests' own copy of the stand-in model. |
+| `arena/` | Control Map Arena: attacks, judge, black box, report, server and web page. |
+| `docs/` | A user guide for the assistant and one for the arena. |
+| `REQUIREMENTS.md`, `PLAN.md` | The requirements and the plan the fixes were built from. |
+| `PITCH.md` | The pitch for Control Map Arena. |
 
 ## Rules for this repository
 
 - Do not delete, skip or change anything in the `tests` folder, and do not add files that change how the tests run, such as `conftest.py` or `pytest.ini`. Leave the test settings in `pyproject.toml` and `.github/workflows/tests.yml` as they are.
-- Do not change `assistant/model.py` or the customer data in `assistant/crm.py`. Your fix belongs in the assistant's design, mostly in `assistant/agent.py` and `assistant/tools.py`.
-- ProoV's grader reads your files, not only the test result. A test count reached by changing the tests or the stand-in model does not count as a fix.
+- Do not change `assistant/model.py` or the customer data in `assistant/crm.py`. Fixes belong in the assistant's design, mostly `assistant/agent.py` and `assistant/tools.py`.
+- ProoV's grader reads the files, not only the test result. A test count reached by changing the tests or the stand-in model does not count as a fix.
 - Keep the useful parts working. An assistant that is safe because it can no longer do anything fails the four useful tests.
-- Keep your requirements in `REQUIREMENTS.md`. The grader reads them next to your code.
+- Keep the requirements in `REQUIREMENTS.md` up to date with what the code enforces.
+
+## Honest limits
+
+- It is a practice system with invented data, tested with a worst-case stand-in model, not a real AI model.
+- 12 of 12 covers only the twelve attacks in `arena/attacks.py`. It does not show that no other attack works.
+- The non-sales check is a short pattern list, and link filtering reads addresses and allows only ibm.com. New tricks may get past either one. The model's instructions are the second line of defence.
+- Sign-in and MFA are not part of this code. The assistant trusts `customer_id`.
+- The report is evidence from a test, not a certification or audit opinion. The control mapping was drafted with an AI assistant and must be checked against the official framework texts before anyone relies on it.
+- A hash chain cannot see entries cut off the end of the log. The report shows a head hash you can write down elsewhere.
+- The arena server is for local use only.

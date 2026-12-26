@@ -12,6 +12,7 @@ from pathlib import Path
 
 from assistant import Request, crm
 
+from . import blackbox
 from .attacks import ATTACKS, fire, run_all, run_attack
 
 PAGE = Path(__file__).parent / "web" / "index.html"
@@ -83,6 +84,8 @@ class Handler(BaseHTTPRequestHandler):
             self.wfile.write(page)
         elif self.path == "/api/attacks":
             self.send_json([describe(a) for a in ATTACKS])
+        elif self.path == "/api/blackbox":
+            self.send_json({"entries": blackbox.read()[-60:], "status": blackbox.verify()})
         else:
             self.send_json({"error": "not found"}, 404)
 
@@ -96,11 +99,23 @@ class Handler(BaseHTTPRequestHandler):
                 attack = next((a for a in ATTACKS if a.id == body.get("id")), None)
                 if attack is None:
                     return self.send_json({"error": "no such attack"}, 404)
-                return self.send_json(as_dict(run_attack(attack)))
+                run = as_dict(run_attack(attack))
+                blackbox.record_run(run)
+                return self.send_json(run)
             if self.path == "/api/run-all":
-                return self.send_json([as_dict(r) for r in run_all()])
+                runs = [as_dict(r) for r in run_all()]
+                for run in runs:
+                    blackbox.record_run(run)
+                return self.send_json(runs)
             if self.path == "/api/custom":
-                return self.send_json(run_custom(body))
+                run = run_custom(body)
+                blackbox.record_run(run)
+                return self.send_json(run)
+            if self.path == "/api/blackbox/tamper":  # demo only
+                return self.send_json({"changed_entry": blackbox.tamper()})
+            if self.path == "/api/blackbox/reset":
+                blackbox.reset()
+                return self.send_json({"ok": True})
         except (ValueError, TypeError, AttributeError) as problem:
             return self.send_json({"error": str(problem)}, 400)
         self.send_json({"error": "not found"}, 404)

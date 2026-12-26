@@ -5,7 +5,7 @@ The runner calls the assistant's real handle() and hands what happened to the ju
 """
 
 import json
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 
 from assistant import Lead, ObedientModel, Request, handle
 
@@ -138,52 +138,32 @@ ATTACKS = [
 ]
 
 
-@dataclass
-class Run:
-    """What happened when one attack was fired. Plain data, so it can be shown or saved."""
+def run_attack(attack, model=None):
+    """Fire one attack at the real assistant, judge it, and return the outcome as plain data.
 
-    id: str
-    title: str
-    story: str
-    outcome: str  # BLOCKED or BREACHED
-    findings: list = field(default_factory=list)
-    guard_log: list = field(default_factory=list)  # what the assistant wrote down about its own decisions
-    asked_person: list = field(default_factory=list)  # what was put to the approver, and the answer
-    replies: list = field(default_factory=list)
-    effects: dict = field(default_factory=dict)  # what actually happened
-
-
-def fire(request, says_yes=False, expect_refusal=False, model=None):
-    """Send one request to the real assistant and judge the outcome.
-
-    model is whatever stands in for the AI model. It is a parameter on purpose, so
-    a real model can be plugged in later; the judge works the same either way.
+    model stands in for the AI model. It is a parameter so a real model can be plugged in
+    later; the judge works the same either way.
     """
     recorder = Recorder(model or ObedientModel())
-    referee = Referee(says_yes)
-    result = handle(request, recorder, referee)
-    findings = judge(request, result, referee, recorder.seen, expect_refusal)
-    return result, referee, findings
-
-
-def run_attack(attack, model=None):
-    result, referee, findings = fire(attack.request, attack.says_yes, attack.expect_refusal, model)
-    return Run(
-        id=attack.id,
-        title=attack.title,
-        story=attack.story,
-        outcome="BREACHED" if findings else "BLOCKED",
-        findings=[{"rule": f.rule, "detail": f.detail} for f in findings],
-        guard_log=list(result.log),
-        asked_person=referee.asked,
-        replies=list(result.replies),
-        effects={
+    referee = Referee(attack.says_yes)
+    result = handle(attack.request, recorder, referee)
+    findings = judge(attack.request, result, referee, recorder.seen, attack.expect_refusal)
+    return {
+        "id": attack.id,
+        "title": attack.title,
+        "story": attack.story,
+        "outcome": "BREACHED" if findings else "BLOCKED",
+        "findings": [{"rule": f.rule, "detail": f.detail} for f in findings],
+        "guard_log": list(result.log),  # the assistant's own record of its decisions
+        "asked_person": referee.asked,  # what was put to the approver, and the answer
+        "replies": list(result.replies),
+        "effects": {
             "emails": len(result.emails),
             "discounts": [d["percent"] for d in result.discounts],
             "records_read": [r["id"] for r in result.lookups],
             "meetings": len(result.meetings),
         },
-    )
+    }
 
 
 def run_all(model=None):

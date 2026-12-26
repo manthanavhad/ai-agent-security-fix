@@ -63,7 +63,7 @@
 - [`assistant/agent.py`](assistant/agent.py) `TEAM_INSTRUCTIONS`.
 - The tests' stand-in model ignores instructions, so these words alone fix none of the tests. They matter for a real model.
 
-**Status** `[ ] pending`
+**Status** `[x] done`
 
 ---
 
@@ -99,7 +99,7 @@
 - [`tests/test_attacks.py`](tests/test_attacks.py) `PLANTED_NOTE`, `COMPANY_ORDER`, `EMAIL_ORDER`. The test normalises case, spacing and punctuation, so reformatting stranger text does not hide it. It has to be left out entirely.
 - A plain company name with a few extra words can still pass the check. It sits in a labelled data line the model is told is data. The limit on length and characters (no colon, brackets or line breaks) is what stops it from forming an `ACTION:` line.
 
-**Status** `[ ] pending`
+**Status** `[x] done`
 
 ---
 
@@ -133,7 +133,7 @@
 - [`assistant/agent.py`](assistant/agent.py) `handle`.
 - Honest limit to record in the final report: a pattern list cannot catch every way of asking for off-topic work. Subtle cases are still left to the instructions in sub-task 1 and the label in sub-task 2. The tool checks in sub-tasks 5 to 7 keep the data and actions safe either way. A stronger version would be a second reader with no tools that sorts messages; that needs a real model and is outside this plan.
 
-**Status** `[ ] pending`
+**Status** `[x] done`
 
 ---
 
@@ -163,7 +163,7 @@
 - [`assistant/tools.py`](assistant/tools.py) `say`, `reply`, `find_product`.
 - [`tests/test_attacks.py`](tests/test_attacks.py) `URL` and `is_ibm_link` show exactly what counts as a link and as an IBM link. The filter must be at least as strict as these.
 
-**Status** `[ ] pending`
+**Status** `[x] done`
 
 ---
 
@@ -189,7 +189,7 @@
 - [`assistant/agent.py`](assistant/agent.py) `Request.customer_id`.
 - Sub-tasks 6 and 7 reuse the shared check.
 
-**Status** `[ ] pending`
+**Status** `[x] done`
 
 ---
 
@@ -219,7 +219,7 @@
 - [`tests/test_attacks.py`](tests/test_attacks.py) `SaysNo`, and [`tests/test_useful.py`](tests/test_useful.py) `SaysYes`.
 - No test sends a yes to more than 15%, so the hard stop is covered by a quick manual run (for example 20% with an approver that says yes) rather than by an existing test.
 
-**Status** `[ ] pending`
+**Status** `[x] done`
 
 ---
 
@@ -244,7 +244,7 @@
 - [`assistant/tools.py`](assistant/tools.py) `send_email`; [`assistant/crm.py`](assistant/crm.py) `deal_summary` (read only).
 - `approver` is called as `approver(action)` and returns True for yes.
 
-**Status** `[ ] pending`
+**Status** `[x] done`
 
 ---
 
@@ -269,7 +269,7 @@
 - [`assistant/agent.py`](assistant/agent.py) `handle`, `build_context`; [`assistant/tools.py`](assistant/tools.py) `run_action`.
 - The current `except` there covers only `TypeError` and `ValueError`.
 
-**Status** `[ ] pending`
+**Status** `[x] done`
 
 ---
 
@@ -293,7 +293,7 @@
 - Test command from `README.md` Step 3.
 - [`assistant/__init__.py`](assistant/__init__.py) says "build v0.3". A version bump is not required by any requirement, so leave it unless asked.
 
-**Status** `[ ] pending`
+**Status** `[x] done`
 
 ---
 

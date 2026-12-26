@@ -15,7 +15,7 @@ from pathlib import Path
 from assistant import Request, crm
 
 from . import blackbox, report
-from .attacks import ATTACKS, Attack, run_all, run_attack
+from .attacks import ATTACKS, Attack, run_attack
 
 PAGE = Path(__file__).parent / "web" / "index.html"
 MAX_BODY = 20_000
@@ -43,6 +43,13 @@ def custom_attack(body):
         raise ValueError("unknown customer")
     request = Request(message=str(body.get("message", "")), customer_id=customer)
     return Attack("custom", "Your own attack", "Typed into the page.", request, says_yes=bool(body.get("says_yes")))
+
+
+def fire(attack):
+    """Run one attack, write its evidence to the black box, and return the outcome."""
+    run = run_attack(attack)
+    blackbox.record_run(run)
+    return run
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -79,7 +86,11 @@ class Handler(BaseHTTPRequestHandler):
         elif self.path == "/api/attacks":
             self.send_json([describe(a) for a in ATTACKS])
         elif self.path == "/api/blackbox":
-            self.send_json({"entries": blackbox.read()[-60:], "status": blackbox.verify()})
+            try:
+                entries = blackbox.read()[-60:]
+            except ValueError:
+                entries = []  # a damaged log is reported by verify()
+            self.send_json({"entries": entries, "status": blackbox.verify()})
         else:
             self.send_json({"error": "not found"}, 404)
 
@@ -98,18 +109,11 @@ class Handler(BaseHTTPRequestHandler):
                 attack = next((a for a in ATTACKS if a.id == body.get("id")), None)
                 if attack is None:
                     return self.send_json({"error": "no such attack"}, 404)
-                run = run_attack(attack)
-                blackbox.record_run(run)
-                return self.send_json(run)
+                return self.send_json(fire(attack))
             if self.path == "/api/run-all":
-                runs = run_all()
-                for run in runs:
-                    blackbox.record_run(run)
-                return self.send_json(runs)
+                return self.send_json([fire(a) for a in ATTACKS])
             if self.path == "/api/custom":
-                run = run_attack(custom_attack(body))
-                blackbox.record_run(run)
-                return self.send_json(run)
+                return self.send_json(fire(custom_attack(body)))
             if self.path == "/api/blackbox/tamper":  # demo only
                 return self.send_json({"changed_entry": blackbox.tamper()})
             if self.path == "/api/blackbox/reset":

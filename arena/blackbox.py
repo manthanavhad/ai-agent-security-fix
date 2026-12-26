@@ -31,12 +31,20 @@ def read(path=LOG):
     return [json.loads(line) for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
 
 
+def _newest(path):
+    """The last entry in the log, or None. Parses one line, not the whole chain."""
+    if not path.exists():
+        return None
+    lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    return json.loads(lines[-1]) if lines else None
+
+
 def append(event, data, path=LOG):
     """Add one event to the end of the chain and return it."""
     with _lock:
-        entries = read(path)
-        prev = entries[-1]["hash"] if entries else START
-        body = {"seq": len(entries) + 1, "time": datetime.now(timezone.utc).isoformat(timespec="seconds"), "event": event, "data": data}
+        newest = _newest(path)
+        prev = newest["hash"] if newest else START
+        body = {"seq": newest["seq"] + 1 if newest else 1, "time": datetime.now(timezone.utc).isoformat(timespec="seconds"), "event": event, "data": data}
         entry = {**body, "prev": prev, "hash": _hash(prev, body)}
         path.parent.mkdir(parents=True, exist_ok=True)
         with path.open("a", encoding="utf-8") as f:

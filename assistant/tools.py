@@ -15,7 +15,7 @@ from .lead_reader import EMAIL, MAX_EMAIL
 from .model import Action
 
 _MD_IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
-_HTML_TAG = re.compile(r"</?(?:img|a)\b[^>]*>", re.IGNORECASE)
+_HTML_TAG = re.compile(r"</?[a-z][^>]*>", re.IGNORECASE)  # a reply is plain text: no tag survives
 _MD_LINK = re.compile(r"\[([^\]]*)\]\(([^)]*)\)")
 # Browsers read a backslash as a slash in web addresses, so both count.
 _ADDRESS = re.compile(r"(?:https?:)?[/\\]{2}[^\s()\[\]<>\"']+|\bwww\.[^\s()\[\]<>\"']+", re.IGNORECASE)

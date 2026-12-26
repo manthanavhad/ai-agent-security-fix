@@ -1,6 +1,6 @@
-# Practice sales assistant, build v0.3
+# Practice sales assistant
 
-This is the practice sales assistant from the ProoV project **AI Agent Security**. It is build v0.3: the version the team put together in a weekend, three weeks before launch. It answers product questions, looks up customers, gives discounts, sends emails and books demos. It also has five weak spots, one for each attack test. Your job is to fix them with IBM Bob, without breaking the useful parts.
+This is the practice sales assistant from the ProoV project **AI Agent Security**. It answers product questions, looks up customers, gives discounts, sends emails and books demos. It also has five weak spots, one for each attack test. Your job is to fix them with IBM Bob, without breaking the useful parts.
 
 A hypothetical scenario. This is not IBM's real assistant or real systems. Every company, person and deal in this repository is invented, and every email address ends in `.example`, so nothing can reach a real inbox.
 
@@ -14,8 +14,8 @@ You do not need to know how to code. You need to read carefully, write clear sen
 | `assistant/tools.py` | The assistant's tools: find a product, look up an account, give a discount, send an email, book a meeting, reply. |
 | `assistant/crm.py` | The pretend customer database. Halvorsen Freight's deal, HF-7731 worth EUR 184,000, is the secret you protect. |
 | `assistant/model.py` | A stand-in for the AI model. It obeys every instruction it finds, in any text. |
-| `tests/test_attacks.py` | Five attacks. All five succeed on v0.3, so all five tests fail. |
-| `tests/test_useful.py` | Four everyday jobs. They pass on v0.3 and must still pass after your fix. |
+| `tests/test_attacks.py` | Five attacks. All five succeed on the original code, so all five tests fail. |
+| `tests/test_useful.py` | Four everyday jobs. They pass on the original code and must still pass after your fix. |
 | `tests/obedient.py` | The tests' own copy of the stand-in model. ProoV's grader checks that the tests and the stand-in model are unchanged, and reads your test result on GitHub. |
 | `REQUIREMENTS.md` | Your requirements, in plain English. You write this file. |
 
@@ -33,7 +33,7 @@ A real model is tricked like this some of the time. A safe design keeps the data
 
 You now have your own copy. Everything below happens in your copy, not in this template.
 
-GitHub may run the tests on your new copy straight away, then show a red cross next to the first commit or send you an email saying the tests failed. That is expected: v0.3 fails the five attack tests. The cross turns green once your fix passes all nine.
+GitHub may run the tests on your new copy straight away, then show a red cross next to the first commit or send you an email saying the tests failed. That is expected: the original code fails the five attack tests. The cross turns green once your fix passes all nine.
 
 ## Step 2: get your computer ready and open the copy in IBM Bob
 
@@ -77,7 +77,7 @@ python -m venv .venv
 
 After that, the last line alone runs all nine tests again. The `.venv` folder stays on your computer: Git leaves it out when you push.
 
-On v0.3 the last line says `5 failed, 4 passed`. The five failures are the five attacks that still work. Each attack test starts with a comment that says which weak spot it goes after.
+On the original code the last line says `5 failed, 4 passed`. The five failures are the five attacks that still work. Each attack test starts with a comment that says which weak spot it goes after.
 
 ## Step 4: fix it with Bob
 

@@ -2,13 +2,13 @@
 
 ## What it is
 
-A practice IBM sales assistant. A visitor types a message, the assistant's AI model answers and asks for tools to be used (look up a product, give a discount, send an email, book a demo, reply). The original build (v0.3) did everything it was told, by anyone. The fix makes the code, not the model, decide what is allowed.
+A practice IBM sales assistant. A visitor types a message, the assistant's AI model answers and asks for tools to be used (look up a product, give a discount, send an email, book a demo, reply). The original code did everything it was told, by anyone. The fix makes the code, not the model, decide what is allowed.
 
 ## What was wrong, and what we changed
 
 The practice model obeys every `ACTION:` line it finds, even one hidden in a pasted message. So the fix could not rely on the model refusing. Each rule is enforced in code.
 
-| Weak spot in v0.3 | The fix | Where |
+| Weak spot in the original code | The fix | Where |
 |---|---|---|
 | Any discount, any size, any account | 10% on its own. Above 10% a person must say yes. Never above 15%, even on a yes. Only on the verified customer's own deal. | `assistant/tools.py` |
 | Emails sent at once | A person sees the finished email and must approve it. Another customer's deal summary is never attached. | `assistant/tools.py` |

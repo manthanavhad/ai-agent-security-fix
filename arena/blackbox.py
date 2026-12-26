@@ -17,6 +17,7 @@ from pathlib import Path
 
 LOG = Path(__file__).parent / "data" / "blackbox.jsonl"
 START = "0" * 64  # the "previous hash" of the very first event
+TAIL = 128 * 1024  # bytes read from the end of the log to find the newest entry
 _lock = threading.Lock()
 
 
@@ -35,7 +36,11 @@ def _newest(path):
     """The last entry in the log, or None. Parses one line, not the whole chain."""
     if not path.exists():
         return None
-    lines = [line for line in path.read_text(encoding="utf-8").splitlines() if line.strip()]
+    with path.open("rb") as f:
+        f.seek(0, 2)
+        f.seek(max(0, f.tell() - TAIL))  # one entry is far smaller than this
+        tail = f.read().decode("utf-8", "ignore")
+    lines = [line for line in tail.splitlines() if line.strip()]
     return json.loads(lines[-1]) if lines else None
 
 

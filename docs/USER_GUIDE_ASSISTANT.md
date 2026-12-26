@@ -1,4 +1,4 @@
-# User guide: the hardened sales assistant
+﻿# User guide: the hardened sales assistant
 
 ## What it is
 
@@ -55,7 +55,6 @@ Expected: one reply about IBM Instana ending in `https://www.ibm.com/products/in
 | `not approved, not applied` / `not sent` | The person said no |
 | `not a valid recipient address, skipped` | The email had no usable address, so nobody was asked to approve it |
 | `no time given, skipped` | The meeting had an empty, `None` or `null` time |
-
 | `is over the 15% limit, not applied` | Policy cap; a yes cannot lift it |
 | `turned away: not a sales request` | The non-sales check refused the message |
 | `more than 10 actions asked for, the rest were skipped` | The flood limit |

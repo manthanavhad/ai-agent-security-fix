@@ -12,7 +12,7 @@ A small web app (one page, one command, nothing to install) built on a practice 
 
 1. **Red Team Arena.** Twelve attacks, plus a box for your own, run against the real assistant code. An independent judge, which does not use the assistant's own checks, says whether each one got through.
 2. **Black Box Recorder.** Every attack, decision and human approval is written to a hash-chained log. Edit, delete or reorder one line and the chain breaks at that line.
-3. **Control evidence report.** Each result is mapped to NIST CSF 2.0, ISO/IEC 27001:2022 Annex A and OWASP LLM Top 10 controls, with a link back to its log entries. It prints to PDF from the browser.
+3. **Control evidence report.** Each result is mapped to NIST CSF 2.0, ISO/IEC 27001:2022 Annex A and OWASP LLM Top 10 controls, with the numbers of the log entries that prove it. It prints to PDF from the browser.
 
 Pointed at the original, unhardened build it shows **0 of 12 attacks blocked**. Pointed at the hardened build it shows **12 of 12**. (The 0 of 12 was measured by running the same arena against the `assistant` folder from the project's first commit, `43ae001`. A one-click "original build" switch is on the upgrade list.)
 

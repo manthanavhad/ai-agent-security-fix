@@ -26,7 +26,10 @@ def _is_ibm(address):
         return False  # browsers and Python read a backslash differently, so refuse it
     if not re.match(r"(?:https?:)?//", address, re.IGNORECASE):
         address = "//" + address  # an address that starts with www.
-    host = (urlparse(address).hostname or "").lower()
+    try:
+        host = (urlparse(address).hostname or "").lower()
+    except ValueError:
+        return False  # an address Python cannot read is not ibm.com
     return host == "ibm.com" or host.endswith(".ibm.com")
 
 

@@ -27,9 +27,11 @@ Pointed at the original, unhardened build it shows **0 of 12 attacks blocked**. 
 
 ## What it is worth
 
-- **Shorter security reviews.** Reviewers get attack results, control mappings and a verifiable log in one document instead of a back-and-forth of questions.
-- **Fewer surprises after launch.** The attacks that failed in this project (emails sent with nobody approving, one customer reading another's deal, a stranger's note steering the agent) are the ones that cause incidents. Re-running them on every change catches regressions.
-- **Credible audit trail.** Showing that the log itself detects tampering makes the evidence more useful than a screenshot or a spreadsheet.
+Expected value, not measured: this is a portfolio project with no users yet.
+
+- **Security reviews:** reviewers get attack results, control mappings and a verifiable log in one document.
+- **Regression protection:** the attacks that succeeded against the original build (unapproved emails, one customer reading another's deal, a stranger's note steering the agent) are re-run after every change.
+- **Audit trail:** a log that detects its own tampering is more useful as evidence than a screenshot or spreadsheet.
 
 ## What it honestly is not
 
@@ -41,12 +43,7 @@ Pointed at the original, unhardened build it shows **0 of 12 attacks blocked**. 
 
 ## Run it
 
-```
-.\.venv\Scripts\python -m arena            # scoreboard in the terminal
-.\.venv\Scripts\python -m arena.server     # the web page, http://127.0.0.1:8000
-.\.venv\Scripts\python -m arena.report report.html
-.\.venv\Scripts\python -m pytest           # the original nine tests still pass
-```
+See [`docs/USER_GUIDE_ARENA.md`](docs/USER_GUIDE_ARENA.md).
 
 ## Built with
 

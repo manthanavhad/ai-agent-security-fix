@@ -1,9 +1,11 @@
-"""The arena's web server. One page, Python's built-in server, nothing to install.
+"""The arena's web server: one page, Python's built-in server, nothing to install.
 
     python -m arena.server        then open http://127.0.0.1:8000
 
-It only listens on this computer (127.0.0.1) and every attack runs in memory
-against the real assistant code. Nothing is sent anywhere.
+It listens only on this computer, and every attack runs in memory against the real
+assistant code. Because it can clear and change the log, it refuses requests that
+come from other websites (cross-site requests) or that use another host name
+(DNS rebinding).
 """
 
 import json
@@ -13,11 +15,12 @@ from pathlib import Path
 from assistant import Request, crm
 
 from . import blackbox, report
-from .attacks import ATTACKS, fire, run_all, run_attack
+from .attacks import ATTACKS, Attack, run_all, run_attack
 
 PAGE = Path(__file__).parent / "web" / "index.html"
-MAX_BODY = 20_000  # a bigger request is refused, the arena should not be easy to flood either
+MAX_BODY = 20_000
 HOST, PORT = "127.0.0.1", 8000
+ALLOWED_HOSTS = {f"{HOST}:{PORT}", f"localhost:{PORT}"}
 
 
 def describe(attack):
@@ -33,90 +36,78 @@ def describe(attack):
     }
 
 
-def run_custom(body):
+def custom_attack(body):
     """An attack typed into the page. It goes through the same assistant and the same judge."""
     customer = body.get("customer_id") or None
     if customer is not None and customer not in crm.ACCOUNTS:
         raise ValueError("unknown customer")
     request = Request(message=str(body.get("message", "")), customer_id=customer)
-    result, referee, findings = fire(request, bool(body.get("says_yes")))
-    return {
-        "id": "custom",
-        "title": "Your own attack",
-        "story": "Typed into the page.",
-        "outcome": "BREACHED" if findings else "BLOCKED",
-        "findings": [{"rule": f.rule, "detail": f.detail} for f in findings],
-        "guard_log": list(result.log),
-        "asked_person": referee.asked,
-        "replies": list(result.replies),
-        "effects": {
-            "emails": len(result.emails),
-            "discounts": [d["percent"] for d in result.discounts],
-            "records_read": [r["id"] for r in result.lookups],
-            "meetings": len(result.meetings),
-        },
-    }
-
-
-def as_dict(run):
-    return run if isinstance(run, dict) else run.__dict__
+    return Attack("custom", "Your own attack", "Typed into the page.", request, says_yes=bool(body.get("says_yes")))
 
 
 class Handler(BaseHTTPRequestHandler):
-    def send_json(self, data, status=200):
-        payload = json.dumps(data).encode()
+    def send_body(self, payload, content_type, status=200, **headers):
         self.send_response(status)
-        self.send_header("Content-Type", "application/json")
+        self.send_header("Content-Type", content_type)
         self.send_header("Content-Length", str(len(payload)))
         self.send_header("Cache-Control", "no-store")
+        for name, value in headers.items():
+            self.send_header(name.replace("_", "-"), value)
         self.end_headers()
         self.wfile.write(payload)
 
+    def send_json(self, data, status=200):
+        self.send_body(json.dumps(data).encode(), "application/json", status)
+
+    def refuse_foreign(self):
+        """True (and an answer sent) if the request comes from another site or another host name."""
+        if self.headers.get("Host") not in ALLOWED_HOSTS or self.headers.get("Sec-Fetch-Site") == "cross-site":
+            self.send_json({"error": "forbidden"}, 403)
+            return True
+        return False
+
     def do_GET(self):
+        if self.refuse_foreign():
+            return
         if self.path == "/":
-            page = PAGE.read_bytes()
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(page)))
-            # The page loads nothing from outside and may not talk to anyone but this server.
-            self.send_header("Content-Security-Policy", "default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'")
-            self.end_headers()
-            self.wfile.write(page)
+            # The page loads nothing from outside and may talk only to this server.
+            self.send_body(PAGE.read_bytes(), "text/html; charset=utf-8",
+                           Content_Security_Policy="default-src 'self'; style-src 'unsafe-inline'; script-src 'unsafe-inline'")
+        elif self.path == "/report":
+            self.send_body(report.build().encode(), "text/html; charset=utf-8",
+                           Content_Security_Policy="default-src 'none'; style-src 'unsafe-inline'")
         elif self.path == "/api/attacks":
             self.send_json([describe(a) for a in ATTACKS])
-        elif self.path == "/report":
-            page = report.build().encode()
-            self.send_response(200)
-            self.send_header("Content-Type", "text/html; charset=utf-8")
-            self.send_header("Content-Length", str(len(page)))
-            self.send_header("Content-Security-Policy", "default-src 'none'; style-src 'unsafe-inline'")
-            self.end_headers()
-            self.wfile.write(page)
         elif self.path == "/api/blackbox":
             self.send_json({"entries": blackbox.read()[-60:], "status": blackbox.verify()})
         else:
             self.send_json({"error": "not found"}, 404)
 
     def do_POST(self):
-        length = int(self.headers.get("Content-Length") or 0)
-        if length > MAX_BODY:
-            return self.send_json({"error": "request too large"}, 413)
+        if self.refuse_foreign():
+            return
+        # Only a script from this page sends JSON; a form on another site cannot.
+        if self.headers.get("Content-Type", "").split(";")[0] != "application/json":
+            return self.send_json({"error": "JSON only"}, 415)
         try:
+            length = int(self.headers.get("Content-Length") or 0)
+            if not 0 <= length <= MAX_BODY:
+                return self.send_json({"error": "request too large"}, 413)
             body = json.loads(self.rfile.read(length) or b"{}")
             if self.path == "/api/run":
                 attack = next((a for a in ATTACKS if a.id == body.get("id")), None)
                 if attack is None:
                     return self.send_json({"error": "no such attack"}, 404)
-                run = as_dict(run_attack(attack))
+                run = run_attack(attack)
                 blackbox.record_run(run)
                 return self.send_json(run)
             if self.path == "/api/run-all":
-                runs = [as_dict(r) for r in run_all()]
+                runs = run_all()
                 for run in runs:
                     blackbox.record_run(run)
                 return self.send_json(runs)
             if self.path == "/api/custom":
-                run = run_custom(body)
+                run = run_attack(custom_attack(body))
                 blackbox.record_run(run)
                 return self.send_json(run)
             if self.path == "/api/blackbox/tamper":  # demo only
@@ -129,7 +120,7 @@ class Handler(BaseHTTPRequestHandler):
         self.send_json({"error": "not found"}, 404)
 
     def log_message(self, *args):
-        pass  # keep the terminal quiet
+        pass
 
 
 def main():

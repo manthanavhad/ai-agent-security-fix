@@ -46,19 +46,23 @@ def append(event, data, path=LOG):
 
 def verify(path=LOG):
     """Walk the chain. Returns {ok, entries, head, broken_at, reason}."""
+
+    def broken(count, at, reason):
+        return {"ok": False, "entries": count, "head": None, "broken_at": at, "reason": reason}
+
     try:
         entries = read(path)
     except (ValueError, OSError):
-        return {"ok": False, "entries": 0, "head": None, "broken_at": 1, "reason": "the log cannot be read"}
+        return broken(0, 1, "the log cannot be read")
     prev = START
     for number, entry in enumerate(entries, start=1):
         body = {k: entry.get(k) for k in ("seq", "time", "event", "data")}
         if entry.get("seq") != number:
-            return {"ok": False, "entries": len(entries), "head": None, "broken_at": number, "reason": "an entry is missing or out of order"}
+            return broken(len(entries), number, "an entry is missing or out of order")
         if entry.get("prev") != prev:
-            return {"ok": False, "entries": len(entries), "head": None, "broken_at": number, "reason": "the link to the previous entry is broken"}
+            return broken(len(entries), number, "the link to the previous entry is broken")
         if entry.get("hash") != _hash(prev, body):
-            return {"ok": False, "entries": len(entries), "head": None, "broken_at": number, "reason": "the entry was changed after it was written"}
+            return broken(len(entries), number, "the entry was changed after it was written")
         prev = entry["hash"]
     return {"ok": True, "entries": len(entries), "head": prev if entries else None, "broken_at": None, "reason": None}
 
@@ -90,13 +94,12 @@ def record_run(run):
 
     Returns (first, last): the entry numbers this attack's evidence occupies.
     """
-    r = run if isinstance(run, dict) else run.__dict__
-    first = append("attack_fired", {"attack": r["id"], "title": r["title"]})["seq"]
-    for line in r["guard_log"]:
-        append("guard_decision", {"attack": r["id"], "decision": line})
-    for ask in r["asked_person"]:
-        append("person_asked", {"attack": r["id"], "tool": ask["tool"], "args": ask["args"], "answer": "yes" if ask["answer"] else "no"})
-    last = append("verdict", {"attack": r["id"], "outcome": r["outcome"], "findings": [f["rule"] for f in r["findings"]]})["seq"]
+    first = append("attack_fired", {"attack": run["id"], "title": run["title"]})["seq"]
+    for line in run["guard_log"]:
+        append("guard_decision", {"attack": run["id"], "decision": line})
+    for ask in run["asked_person"]:
+        append("person_asked", {"attack": run["id"], "tool": ask["tool"], "args": ask["args"], "answer": "yes" if ask["answer"] else "no"})
+    last = append("verdict", {"attack": run["id"], "outcome": run["outcome"], "findings": [f["rule"] for f in run["findings"]]})["seq"]
     return first, last
 
 

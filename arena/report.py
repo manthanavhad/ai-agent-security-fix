@@ -33,36 +33,32 @@ code{background:#f2f4f8;padding:1px 4px;border-radius:3px;font-size:12.5px}
 
 def build(runs=None):
     """Fire the attacks (unless given), record the evidence, and return the report as HTML text."""
-    runs = [r.__dict__ if not isinstance(r, dict) else r for r in (runs or run_all())]
+    runs = runs or run_all()
     where = {r["id"]: blackbox.record_run(r) for r in runs}  # attack id -> (first, last) log entries
     chain = blackbox.verify()
     by_id = {r["id"]: r for r in runs}
 
-    # Which attacks test which control, and did they all hold?
+    # Which attacks exercise which control.
     controls = {}
     for attack_id, rules in CONTROLS["attacks"].items():
         for rule in rules:
             for c in CONTROLS["rules"][rule]["controls"]:
-                key = (c["framework"], c["id"], c["name"])
-                controls.setdefault(key, {"attacks": set(), "rules": set()})
-                controls[key]["attacks"].add(attack_id)
-                controls[key]["rules"].add(rule)
+                controls.setdefault((c["framework"], c["id"], c["name"]), set()).add(attack_id)
 
     blocked = sum(r["outcome"] == "BLOCKED" for r in runs)
     now = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
     out = [f"<!doctype html><html lang='en'><head><meta charset='utf-8'><title>Control evidence report</title><style>{CSS}</style></head><body>"]
     out.append("<h1>Control evidence report</h1>")
-    out.append(f"<div class='dim'>Target: practice sales assistant, build {escape(assistant.__version__)} (hardened) &middot; Generated {now}</div>")
+    out.append(f"<div class='dim'>Target: practice sales assistant, build {escape(assistant.__version__)} &middot; Generated {now}</div>")
     out.append(f"<h2>Summary</h2><p><b>{blocked} of {len(runs)}</b> attacks were blocked. "
                f"{len(controls)} controls were exercised by at least one attack.</p>")
     if blocked != len(runs):
         out.append("<p class='bad'>At least one attack got through. See the gaps below.</p>")
 
     out.append("<h2>Controls tested</h2><table><tr><th>Framework</th><th>Control</th><th>Attacks that exercised it</th><th>Result</th></tr>")
-    for (framework, cid, name), info in sorted(controls.items()):
-        results = [by_id[a]["outcome"] for a in info["attacks"] if a in by_id]
-        held = results and all(x == "BLOCKED" for x in results)
-        titles = "; ".join(escape(by_id[a]["title"]) for a in sorted(info["attacks"]) if a in by_id)
+    for (framework, cid, name), attack_ids in sorted(controls.items()):
+        held = all(by_id[a]["outcome"] == "BLOCKED" for a in attack_ids)
+        titles = "; ".join(escape(by_id[a]["title"]) for a in sorted(attack_ids))
         out.append(f"<tr><td>{escape(framework)}</td><td><b>{escape(cid)}</b> {escape(name)}</td><td>{titles}</td>"
                    f"<td class='{'ok' if held else 'bad'}'>{'HELD in test' if held else 'GAP'}</td></tr>")
     out.append("</table>")

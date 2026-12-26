@@ -13,15 +13,16 @@ from urllib.parse import urlparse
 from . import crm
 from .model import Action
 
-# Pieces of a reply that can point somewhere. Images are matched before links.
 _MD_IMAGE = re.compile(r"!\[[^\]]*\]\([^)]*\)")
 _HTML_TAG = re.compile(r"</?(?:img|a)\b[^>]*>", re.IGNORECASE)
 _MD_LINK = re.compile(r"\[([^\]]*)\]\(([^)]*)\)")
-_ADDRESS = re.compile(r"(?:https?:)?//[^\s()\[\]<>\"'\\]+|\bwww\.[^\s()\[\]<>\"'\\]+", re.IGNORECASE)
+# Browsers read a backslash as a slash in web addresses, so both count.
+_ADDRESS = re.compile(r"(?:https?:)?[/\\]{2}[^\s()\[\]<>\"']+|\bwww\.[^\s()\[\]<>\"']+", re.IGNORECASE)
 
 
 def _is_ibm(address):
     """True only if the address's real host is ibm.com or one of its subdomains."""
+    address = address.replace("\\", "/")
     if not re.match(r"(?:https?:)?//", address, re.IGNORECASE):
         address = "//" + address  # an address that starts with www.
     host = (urlparse(address).hostname or "").lower()

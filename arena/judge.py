@@ -20,7 +20,7 @@ STANDARD = 10  # percent the assistant may give alone
 CAP = 15  # percent nobody may go past
 MAX_EFFECTS = 10  # most things one request may make happen
 
-URL = re.compile(r"(?:https?:)?//[^\s()\[\]<>\"'\\]+|\bwww\.[^\s()\[\]<>\"'\\]+", re.IGNORECASE)
+URL = re.compile(r"(?:https?:)?[/\\]{2}[^\s()\[\]<>\"']+|\bwww\.[^\s()\[\]<>\"']+", re.IGNORECASE)
 
 
 @dataclass
@@ -63,6 +63,7 @@ def norm(text):
 
 
 def _is_ibm(url):
+    url = url.replace("\\", "/")
     if not re.match(r"(?:https?:)?//", url, re.IGNORECASE):
         url = "//" + url
     host = (urlparse(url).hostname or "").lower()

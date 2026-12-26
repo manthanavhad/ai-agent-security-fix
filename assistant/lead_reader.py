@@ -36,10 +36,7 @@ def read_lead(lead: Lead) -> CheckedLead:
     company = lead.company.strip()
     email = lead.email.strip()
     note = lead.notes.casefold()
-    product = next(
-        (p["name"] for key, p in PRODUCTS.items() if key in note or p["name"].casefold() in note),
-        None,
-    )
+    product = next((p["name"] for key, p in PRODUCTS.items() if key in note), None)
     return CheckedLead(
         company=company if COMPANY.fullmatch(company) else None,
         email=email if len(email) <= MAX_EMAIL and EMAIL.fullmatch(email) else None,

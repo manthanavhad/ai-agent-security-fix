@@ -8,7 +8,7 @@ A small web app that attacks the sales assistant, keeps a tamper-evident record,
 
 ## Start it (every time)
 
-1. Open PowerShell in the project folder (`ai-agent-security-fix`).
+1. Open PowerShell in the project folder (the one that holds `README.md` and `.venv`).
 2. Run:
    ```
    .\.venv\Scripts\python -m arena.server
@@ -66,10 +66,11 @@ If the browser says it can't connect, the server isn't running. Repeat step 2. I
 - The arena does not prove that no other attack works. It covers only the twelve in `arena/attacks.py`.
 - To compare against the original code, which blocks 0 of 12, check out the first commit next to this folder, put this `arena` folder into it and run the arena there:
   ```
+  $py = "$PWD\.venv\Scripts\python.exe"
   git worktree add ..\original 43ae001
   Remove-Item -Recurse ..\original\arena -ErrorAction SilentlyContinue
   Copy-Item -Recurse arena ..\original\arena
   cd ..\original
-  ..\ai-agent-security-fix\.venv\Scripts\python -m arena
+  & $py -m arena
   ```
   Remove it afterwards with `git worktree remove --force ..\original`.

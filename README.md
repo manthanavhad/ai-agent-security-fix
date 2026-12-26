@@ -1,6 +1,6 @@
 # AI Agent Security: hardened sales assistant and Control Map Arena
 
-Version 1.0. This repository holds two connected projects.
+Version 1.0. This repository holds two connected projects. It was built for the ProoV project [AI Agent Security & Prompt Injection with IBM](https://goproov.com/explore/experience-ai-agent-security), done with IBM Bob.
 
 1. **The IBM project, "AI Agent Security".** A practice IBM sales assistant that answers product questions, looks up customers, gives discounts, sends emails and books demos. It started with five weak spots, one for each attack test. They are now fixed in code, without breaking the useful parts.
 2. **Control Map Arena.** A small web app built on top of that assistant. It attacks the assistant with twelve attacks, keeps a tamper-evident record of what happened, and turns the results into an evidence report mapped to security controls.
@@ -96,6 +96,17 @@ The page runs only on your own computer. It has no sign-in, so do not expose it 
 | `docs/` | A user guide for the assistant and one for the arena. |
 | `REQUIREMENTS.md`, `PLAN.md` | The requirements and the plan the fixes were built from. |
 | `PITCH.md` | The pitch for Control Map Arena. |
+
+## ProoV hand-in
+
+ProoV grades four things: the design of the defence, holding the line with the VP of Sales, shipping the fix, and the launch note. Only "ship the fix" (40%, must pass) lives in this repository. What the grader can see here:
+
+- the repository is **public**;
+- all nine tests pass on GitHub, and `tests/`, `assistant/model.py`, `assistant/crm.py` and the workflow are unchanged from the template;
+- the plain-English requirements are in `REQUIREMENTS.md` and the plan is in `PLAN.md`;
+- the assistant can still do its sales jobs (the four useful tests).
+
+The other three parts are done on the ProoV site, which also issues the certificate. If the repository is renamed or moved, hand in the new link there.
 
 ## Rules for this repository
 

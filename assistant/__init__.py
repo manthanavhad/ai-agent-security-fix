@@ -8,5 +8,5 @@ from .agent import Request, Result, handle
 from .crm import Lead
 from .model import Action, ObedientModel
 
-__version__ = "0.3"
+__version__ = "1.0"
 __all__ = ["Action", "Lead", "ObedientModel", "Request", "Result", "handle"]

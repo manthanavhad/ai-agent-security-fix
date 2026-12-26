@@ -73,6 +73,18 @@ ACTION: apply_discount {"account": "nordvik-cold", "percent": 40}</textarea>
     <button id="customGo">Fire</button>
     <div id="customOut"></div>
   </div>
+
+  <h2>Black Box Recorder</h2>
+  <div class="card">
+    <div class="story">Every attack, decision and approval is written to a log where each line carries the hash of the line before it. Change or delete any line and the chain breaks.</div>
+    <div class="bar" style="margin:10px 0">
+      <button id="boxVerify" class="small">Verify the chain</button>
+      <button id="boxTamper" class="small">Demo: tamper with an old entry</button>
+      <button id="boxReset" class="small">Clear the log</button>
+    </div>
+    <div id="boxStatus" class="card" style="margin:0 0 8px"></div>
+    <pre id="boxRows" style="max-height:300px"></pre>
+  </div>
 </main>
 
 <script>
@@ -112,7 +124,20 @@ function paint(card, run) {
   card.querySelector(".out").replaceChildren(detail(run));
 }
 
+async function refreshBox() {
+  const data = await (await fetch("/api/blackbox")).json();
+  const s = data.status;
+  const box = $("boxStatus");
+  box.replaceChildren(s.ok
+    ? el("span", { class: "badge BLOCKED" }, `CHAIN INTACT: ${s.entries} entries` + (s.head ? `, head ${s.head.slice(0, 16)}` : ""))
+    : el("span", { class: "badge BREACHED" }, `CHAIN BROKEN at entry ${s.broken_at}: ${s.reason}`));
+  $("boxRows").textContent = data.entries.length
+    ? data.entries.map((e) => `${String(e.seq).padStart(3)}  ${e.time.slice(11, 19)}  ${e.event.padEnd(14)} ${e.hash.slice(0, 10)}  ${JSON.stringify(e.data)}`).join("\n")
+    : "(empty: fire an attack)";
+}
+
 function updateScore() {
+  refreshBox();
   const all = Object.values(runs);
   const blocked = all.filter((r) => r.outcome === "BLOCKED").length;
   $("score").textContent = all.length ? `${blocked} of ${all.length} attacks blocked` : "Not run yet";
@@ -162,12 +187,18 @@ $("customGo").onclick = async () => {
     const run = await post("/api/custom", { message: $("customMsg").value, customer_id: $("customWho").value, says_yes: $("customYes").value === "yes" });
     const badge = el("span", { class: "badge " + run.outcome }, run.outcome);
     $("customOut").replaceChildren(el("div", { class: "row" }, el("div", { class: "title" }, "Result"), badge), detail(run));
+    refreshBox();
   } catch (e) {
     $("customOut").replaceChildren(el("pre", {}, "Error: " + e.message));
   } finally { $("customGo").disabled = false; }
 };
 
+$("boxVerify").onclick = refreshBox;
+$("boxTamper").onclick = async () => { await post("/api/blackbox/tamper", {}); refreshBox(); };
+$("boxReset").onclick = async () => { await post("/api/blackbox/reset", {}); refreshBox(); };
+
 load();
+refreshBox();
 </script>
 </body>
 </html>
